@@ -1,0 +1,58 @@
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: sombhabona_db
+    environment:
+      POSTGRES_DB: sombhabona_sponsor
+      POSTGRES_USER: sombhabona_user
+      POSTGRES_PASSWORD: sombhabona_password
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sombhabona_user -d sombhabona_sponsor"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sombhabona_web
+    volumes:
+      - .:/app
+      - media_volume:/app/media
+      - static_volume:/app/staticfiles
+    ports:
+      - "8000:8000"
+    environment:
+      DEBUG: "1"
+      SECRET_KEY: django-insecure-dev-key-change-in-production
+      DJANGO_ALLOWED_HOSTS: "localhost,127.0.0.1,*"
+      POSTGRES_DB: sombhabona_sponsor
+      POSTGRES_USER: sombhabona_user
+      POSTGRES_PASSWORD: sombhabona_password
+      DB_HOST: db
+      DB_PORT: "5432"
+      CSRF_TRUSTED_ORIGINS: http://localhost,http://127.0.0.1
+    depends_on:
+      db:
+        condition: service_healthy
+
+  nginx:
+    build:
+      context: ./nginx
+      dockerfile: Dockerfile
+    container_name: sombhabona_nginx
+    ports:
+      - "80:80"
+    volumes:
+      - static_volume:/app/staticfiles
+      - media_volume:/app/media
+    depends_on:
+      - web
+
+volumes:
+  postgres_data:
+  media_volume:
+  static_volume:

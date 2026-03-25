@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Home | Sombhabona{% endblock %}
+{% block content %}
+<section class="p-4 p-md-5 rounded-3 hero mb-4">
+  <h1 class="display-6 fw-bold">Empowering Children Through Education</h1>
+  <p class="lead">Sponsor a child today. Monthly support is 1500 BDT per child.</p>
+  <a href="/students/" class="btn btn-warning">Sponsor a Child</a>
+</section>
+<div class="row g-3 mb-4">
+  <div class="col-md-6"><div class="card"><div class="card-body">Total Sponsored: <strong>{{ total_sponsored }}</strong></div></div></div>
+  <div class="col-md-6"><div class="card"><div class="card-body">Children Waiting: <strong>{{ total_waiting }}</strong></div></div></div>
+</div>
+<h3>Featured Children</h3>
+<div class="row g-3">
+  {% for student in featured_students %}
+  <div class="col-md-4">
+    <div class="card h-100">
+      {% if student.picture %}<img src="{{ student.picture.url }}" class="card-img-top" style="height:220px;object-fit:cover">{% endif %}
+      <div class="card-body">
+        <h5>{{ student.name }}</h5>
+        <p class="text-muted mb-1">{{ student.class_name }} | Age {{ student.age }}</p>
+        <a href="/students/{{ student.id }}/" class="btn btn-outline-primary btn-sm">View</a>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <p>No unsponsored students available.</p>
+  {% endfor %}
+</div>
+{% endblock %}

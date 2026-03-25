@@ -1,0 +1,155 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Acknowledgement Letter{% endblock %}
+{% block content %}
+<style>
+  .ack-wrap {
+    background: #ffffff;
+    border: 1px solid #d5d5d5;
+    position: relative;
+    overflow: hidden;
+  }
+  .ack-watermark {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 84px;
+    font-weight: 700;
+    color: rgba(28, 160, 59, 0.08);
+    pointer-events: none;
+    transform: rotate(-22deg);
+  }
+  .ack-content {
+    position: relative;
+    z-index: 2;
+    padding: 24px;
+  }
+  .ack-logo {
+    max-width: 360px;
+    width: 100%;
+    height: auto;
+    margin-bottom: 8px;
+  }
+  .ack-tagline {
+    color: #4a9f58;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .ack-address {
+    font-size: 13px;
+    margin-bottom: 0;
+  }
+  .ack-divider {
+    border-top: 2px solid #222;
+    margin: 10px 0 16px;
+  }
+  .ack-table th,
+  .ack-table td {
+    border: 1px solid #666;
+    font-size: 14px;
+    padding: 6px 8px;
+  }
+  .ack-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0 14px;
+  }
+  @media print {
+    nav, footer, .btn-print {
+      display: none !important;
+    }
+    main.container {
+      width: 100%;
+      max-width: 100%;
+      padding: 0;
+    }
+    .ack-wrap {
+      border: none;
+    }
+  }
+</style>
+
+<div class="d-flex justify-content-end mb-2">
+  <form method="post" action="/accounting/acknowledgement/{{ sponsorship.id }}/send-email/" class="me-2">
+    {% csrf_token %}
+    <input type="hidden" name="mail_to" value="{{ mail_to }}">
+    <button type="submit" class="btn btn-outline-primary btn-sm">Send Mail (PDF)</button>
+  </form>
+  <button class="btn btn-outline-secondary btn-sm btn-print" onclick="window.print()">Print</button>
+</div>
+
+<div class="ack-wrap">
+  <div class="ack-watermark">SOMBHABONA</div>
+  <div class="ack-content">
+    <div class="text-center">
+      <img src="{% static 'img/sombhaboan_logo.png' %}" alt="Sombhabona" class="ack-logo" />
+      <div class="ack-tagline">Deprived Children Are Future Leaders Too</div>
+      <p class="ack-address">
+        Address: House: 40, Road: 33, Block: E, Mirpur: 12, Dhaka: 1216 | Mobile: +8801790228887
+      </p>
+      <p class="ack-address">
+        Email: sombhabona@gmail.com | Website: www.sombhabona.org
+      </p>
+    </div>
+
+    <div class="ack-divider"></div>
+
+    <p><strong>Date:</strong> {{ issue_date|date:'d/m/Y' }}</p>
+    <p class="mb-0">To</p>
+    <p class="mb-0">{{ sponsorship.donor.name }}</p>
+    <p class="mb-0">Honorable Donor</p>
+    <p class="mb-0">Sponsor a Child Program</p>
+    <p>Project: Pushpokoli School Sombhabona</p>
+
+    <p><strong>Subject: Formal Acknowledgement of Donation Received</strong></p>
+
+    <p>Dear {{ sponsorship.donor.name }},</p>
+    <p>Warm greetings from Sombhabona.</p>
+    <p>
+      We would like to express our heartfelt appreciation for your generous support. Your kind
+      contribution is helping underprivileged children continue their education and build a brighter future.
+    </p>
+    <p>
+      This letter gratefully acknowledges the generous donations you have provided under the Sponsor a Child program.
+    </p>
+
+    <table class="ack-table">
+      <thead>
+        <tr>
+          <th>Donation Date</th>
+          <th>Donation Year</th>
+          <th>Received Amount</th>
+          <th>Donation Type</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in donation_rows %}
+        <tr>
+          <td>{{ row.donation_date|date:'j F Y' }}</td>
+          <td>{{ row.donation_year }}</td>
+          <td>{{ row.amount }} {{ row.currency }}</td>
+          <td>{{ row.donation_type }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="4">No donation records available.</td>
+        </tr>
+        {% endfor %}
+        <tr>
+          <td colspan="2"><strong>Total</strong></td>
+          <td colspan="2"><strong>{{ total_amount }} {{ sponsorship.currency }}</strong></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p>Kindly consider renewing your sponsorship support for next session to support the children.</p>
+    <p>
+      May Allah (SWT) accept your generosity as Sadaqah Jariyah, multiply your rewards, and bless
+      you with continued peace, prosperity, and wellbeing.
+    </p>
+    <p>With sincere prayers and heartfelt appreciation.</p>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,275 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Money Receipt{% endblock %}
+{% block content %}
+<style>
+  .receipt-wrap {
+    border: 2px solid #0b8f3b;
+    background: #fff;
+  }
+  .receipt-head {
+    border-bottom: 3px solid #0b8f3b;
+    padding: 10px 14px;
+  }
+  .receipt-title {
+    color: #0b8f3b;
+    font-size: 42px;
+    font-weight: 800;
+    line-height: 1;
+    margin: 0;
+  }
+  .receipt-logo {
+    max-width: 260px;
+    width: 100%;
+    height: auto;
+  }
+  .receipt-grid {
+    display: grid;
+    grid-template-columns: 290px 1fr;
+    gap: 14px;
+    align-items: start;
+  }
+  .receipt-top-lines {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    color: #0c7f35;
+    font-size: 20px;
+    font-weight: 700;
+  }
+  .line-item {
+    display: grid;
+    grid-template-columns: 210px 1fr;
+    align-items: center;
+    column-gap: 12px;
+  }
+  .line-value {
+    border-bottom: 2px dashed #8db89d;
+    color: #111;
+    min-height: 32px;
+    font-size: 44px;
+    font-family: 'Segoe Script', 'Bradley Hand', cursive;
+    line-height: 1.1;
+    font-weight: 700;
+    padding: 0 8px 2px;
+  }
+  .line-value.small {
+    font-size: 24px;
+  }
+  .receipt-body {
+    padding: 12px 14px 16px;
+  }
+  .line-full {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    column-gap: 12px;
+    margin-bottom: 10px;
+  }
+  .line-label {
+    color: #0c7f35;
+    font-size: 42px;
+    font-weight: 800;
+  }
+  .line-text {
+    border-bottom: 2px dashed #8db89d;
+    min-height: 32px;
+    font-size: 48px;
+    font-family: 'Segoe Script', 'Bradley Hand', cursive;
+    font-weight: 700;
+    line-height: 1.1;
+    padding: 0 8px 2px;
+  }
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .line-mini {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    column-gap: 10px;
+  }
+  .line-mini .line-label {
+    font-size: 22px;
+  }
+  .line-mini .line-text {
+    font-size: 36px;
+  }
+  .payment-row {
+    display: flex;
+    gap: 26px;
+    margin: 14px 0 34px;
+    flex-wrap: wrap;
+  }
+  .pay-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 18px;
+    color: #0b8f3b;
+    font-weight: 700;
+  }
+  .box {
+    width: 20px;
+    height: 20px;
+    border: 2px solid #0b8f3b;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #0b8f3b;
+    font-size: 14px;
+    line-height: 1;
+  }
+  .sign-row {
+    border-top: 2px dashed #8db89d;
+    padding-top: 18px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-top: 8px;
+  }
+  .sign-box {
+    text-align: center;
+    color: #0b8f3b;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .sign-line {
+    border-top: 2px dashed #8db89d;
+    margin: 18px auto 10px;
+    width: 75%;
+  }
+  .receipt-footer {
+    background: linear-gradient(90deg, #0a9a45, #0d8e3f);
+    color: #fff;
+    padding: 8px 14px;
+    font-size: 13px;
+  }
+  @media print {
+    nav, footer, .btn-print {
+      display: none !important;
+    }
+    main.container {
+      width: 100%;
+      max-width: 100%;
+      padding: 0;
+    }
+    .receipt-wrap {
+      border: 2px solid #0b8f3b;
+    }
+  }
+  @media (max-width: 900px) {
+    .receipt-grid {
+      grid-template-columns: 1fr;
+    }
+    .line-item {
+      grid-template-columns: 150px 1fr;
+    }
+    .line-label {
+      font-size: 22px;
+    }
+    .line-text {
+      font-size: 30px;
+    }
+  }
+</style>
+
+<div class="d-flex justify-content-end mb-2">
+  <form method="post" action="/accounting/receipt/{{ sponsorship.id }}/send-email/" class="me-2">
+    {% csrf_token %}
+    <input type="hidden" name="mail_to" value="{{ mail_to }}">
+    <input type="hidden" name="donation_type" value="{{ donation_type }}">
+    <input type="hidden" name="payment_method" value="{{ payment_method }}">
+    <input type="hidden" name="quantity" value="{{ quantity }}">
+    <button type="submit" class="btn btn-outline-primary btn-sm">Send Mail (PDF)</button>
+  </form>
+  <button class="btn btn-outline-secondary btn-sm btn-print" onclick="window.print()">Print</button>
+</div>
+
+<div class="receipt-wrap">
+  <div class="receipt-head">
+    <div class="receipt-grid">
+      <div>
+        <h2 class="receipt-title">Donation Receipt</h2>
+        <img src="{% static 'img/sombhaboan_logo.png' %}" alt="Sombhabona" class="receipt-logo mt-2" />
+      </div>
+      <div class="receipt-top-lines">
+        <div class="line-item">
+          <div>Receipt No.</div>
+          <div class="line-value small">{{ receipt_no }}</div>
+        </div>
+        <div class="line-item">
+          <div>Date</div>
+          <div class="line-value small">{{ issue_date|date:'d/m/Y' }}</div>
+        </div>
+        <div class="line-item">
+          <div>Donation Month</div>
+          <div class="line-value small">{{ donation_month }}</div>
+        </div>
+        <div class="line-item">
+          <div>Donation Type</div>
+          <div class="line-value small">{{ donation_type }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="receipt-body">
+    <div class="line-full">
+      <div class="line-label">Received with Thanks from</div>
+      <div class="line-text">{{ sponsorship.donor.name }}</div>
+    </div>
+
+    <div class="two-col mb-2">
+      <div class="line-mini">
+        <div class="line-label">Address</div>
+        <div class="line-text">{{ sponsorship.donor.address|default:'Dhaka' }}</div>
+      </div>
+      <div class="line-mini">
+        <div class="line-label">Contact</div>
+        <div class="line-text">{{ sponsorship.donor.phone|default:'-' }}</div>
+      </div>
+    </div>
+
+    <div class="two-col mb-2">
+      <div class="line-mini">
+        <div class="line-label">No. Of Quantity</div>
+        <div class="line-text">{{ quantity }}</div>
+      </div>
+      <div class="line-mini">
+        <div class="line-label">Amount</div>
+        <div class="line-text">{{ sponsorship.amount }}</div>
+      </div>
+    </div>
+
+    <div class="line-full">
+      <div class="line-label">In Word</div>
+      <div class="line-text">{{ amount_in_words }}</div>
+    </div>
+
+    <div class="payment-row">
+      <span class="pay-item"><span class="box">{% if payment_method == 'cash' %}✓{% endif %}</span>Cash</span>
+      <span class="pay-item"><span class="box">{% if payment_method == 'bank' %}✓{% endif %}</span>Bank</span>
+      <span class="pay-item"><span class="box">{% if payment_method == 'mobile_banking' %}✓{% endif %}</span>Mobile Banking</span>
+      <span class="pay-item"><span class="box">{% if payment_method == 'cheque' %}✓{% endif %}</span>Cheque</span>
+    </div>
+
+    <div class="sign-row">
+      <div class="sign-box">
+        <div class="sign-line"></div>
+        Signature of Donor
+      </div>
+      <div class="sign-box">
+        <div class="sign-line"></div>
+        Signature of Recipient
+      </div>
+    </div>
+  </div>
+
+  <div class="receipt-footer">
+    sombhabona@gmail.com | www.sombhabona.org | 01737-243447, 01883-742038 | House: 40, Road: 33, Block: E, Section: 12, Mirpur, Dhaka
+  </div>
+</div>
+{% endblock %}

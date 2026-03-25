@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Sponsorship History</h1>
+<table class="table table-striped">
+  <thead><tr><th>Student</th><th>Donor</th><th>Amount</th><th>Start</th><th>End</th></tr></thead>
+  <tbody>
+    {% for s in sponsorships %}
+    <tr><td>{{ s.student.name }}</td><td>{{ s.donor.name }}</td><td>{{ s.amount }} {{ s.currency }}</td><td>{{ s.sponsorship_date }}</td><td>{{ s.end_date }}</td></tr>
+    {% empty %}
+    <tr><td colspan="5">No historical records.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

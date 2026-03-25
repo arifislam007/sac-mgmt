@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Interest Detail</h1>
+<p><strong>Student:</strong> {{ interest.student.name }}</p>
+<p><strong>Name:</strong> {{ interest.donor_name }}</p>
+<p><strong>Email:</strong> {{ interest.donor_email }}</p>
+<p><strong>Phone:</strong> {{ interest.donor_phone }}</p>
+<p><strong>Status:</strong> {{ interest.status }}</p>
+<p><strong>Message:</strong> {{ interest.message }}</p>
+<form method="post" class="card p-3">
+  {% csrf_token %}
+  <label class="form-label">Follow-up Notes</label>
+  <textarea name="follow_up_notes" class="form-control mb-3" rows="3">{{ interest.follow_up_notes }}</textarea>
+  <div class="d-flex gap-2">
+    <button name="action" value="contacted" class="btn btn-outline-primary">Mark Contacted</button>
+    <button name="action" value="convert" class="btn btn-success">Convert to Sponsorship</button>
+    <button name="action" value="lost" class="btn btn-outline-danger">Mark Lost</button>
+  </div>
+</form>
+{% endblock %}

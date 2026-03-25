@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Interests</h1>
+<form class="mb-3">
+  <select name="status" class="form-select w-auto d-inline">
+    <option value="">All</option>
+    <option value="pending" {% if status == 'pending' %}selected{% endif %}>Pending</option>
+    <option value="contacted" {% if status == 'contacted' %}selected{% endif %}>Contacted</option>
+    <option value="converted" {% if status == 'converted' %}selected{% endif %}>Converted</option>
+    <option value="lost" {% if status == 'lost' %}selected{% endif %}>Lost</option>
+  </select>
+  <button class="btn btn-outline-secondary btn-sm">Filter</button>
+</form>
+<table class="table table-striped">
+  <thead><tr><th>Student</th><th>Name</th><th>Email</th><th>Phone</th><th>Date</th><th>Status</th></tr></thead>
+  <tbody>
+    {% for i in interests %}
+    <tr>
+      <td>{{ i.student.name }}</td>
+      <td><a href="/interests/{{ i.id }}/">{{ i.donor_name }}</a></td>
+      <td>{{ i.donor_email }}</td>
+      <td>{{ i.donor_phone }}</td>
+      <td>{{ i.interest_date }}</td>
+      <td>{{ i.status }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="6">No interests found.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

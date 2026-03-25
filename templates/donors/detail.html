@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>{{ donor.name }}</h1>
+<p>{{ donor.email }} | {{ donor.phone }}</p>
+<p>{{ donor.address }}</p>
+<p>Total Contribution: <strong>{{ total_contribution }} BDT</strong></p>
+<a href="/donors/{{ donor.id }}/edit/" class="btn btn-outline-secondary btn-sm mb-3">Edit</a>
+<table class="table table-bordered">
+  <thead><tr><th>Student</th><th>Amount</th><th>Start Date</th><th>End Date</th><th>Status</th></tr></thead>
+  <tbody>
+    {% for s in sponsorships %}
+    <tr><td>{{ s.student.name }}</td><td>{{ s.amount }} {{ s.currency }}</td><td>{{ s.sponsorship_date }}</td><td>{{ s.end_date|default:'-' }}</td><td>{% if s.is_active %}Active{% else %}Ended{% endif %}</td></tr>
+    {% empty %}
+    <tr><td colspan="5">No sponsorship records.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+{% block title %}Accounting Ledger{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1>Accounting Ledger</h1>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-secondary" href="/accounting/">Back to Accounting</a>
+    <a class="btn btn-outline-primary" target="_blank" href="/accounting/ledger/report/?period={{ filters.period }}&year={{ filters.year }}&month={{ filters.month }}&from_date={{ filters.from_date }}&to_date={{ filters.to_date }}&category={{ filters.category }}&entry_type={{ filters.entry_type }}&q={{ filters.q }}">Print Report</a>
+    <a class="btn btn-outline-success" href="/accounting/ledger/?period={{ filters.period }}&year={{ filters.year }}&month={{ filters.month }}&from_date={{ filters.from_date }}&to_date={{ filters.to_date }}&category={{ filters.category }}&entry_type={{ filters.entry_type }}&q={{ filters.q }}&format=csv">Download CSV</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-md-3"><div class="card"><div class="card-body"><small>Opening Balance</small><h4>{{ opening_balance }} BDT</h4></div></div></div>
+  <div class="col-md-3"><div class="card"><div class="card-body"><small>Total Credit</small><h4>{{ period_credit }} BDT</h4></div></div></div>
+  <div class="col-md-3"><div class="card"><div class="card-body"><small>Total Debit</small><h4>{{ period_debit }} BDT</h4></div></div></div>
+  <div class="col-md-3"><div class="card"><div class="card-body"><small>Closing Balance</small><h4>{{ closing_balance }} BDT</h4></div></div></div>
+</div>
+
+<div class="card mb-3">
+  <div class="card-header">Add Ledger Entry</div>
+  <div class="card-body">
+    <form method="post" class="row g-2 align-items-end">
+      {% csrf_token %}
+      <div class="col-md-2"><label class="form-label">Date</label>{{ entry_form.entry_date }}</div>
+      <div class="col-md-2"><label class="form-label">Voucher</label>{{ entry_form.voucher_no }}</div>
+      <div class="col-md-2"><label class="form-label">Reference</label>{{ entry_form.reference_id }}</div>
+      <div class="col-md-3"><label class="form-label">Particulars</label>{{ entry_form.particulars }}</div>
+      <div class="col-md-1"><label class="form-label">Type</label>{{ entry_form.entry_type }}</div>
+      <div class="col-md-2"><label class="form-label">Category</label>{{ entry_form.category }}</div>
+      <div class="col-md-2"><label class="form-label">Amount</label>{{ entry_form.amount }}</div>
+      <div class="col-md-2"><label class="form-label">Payment</label>{{ entry_form.payment_method }}</div>
+      <div class="col-md-4"><label class="form-label">Notes</label>{{ entry_form.notes }}</div>
+      <div class="col-md-2 d-grid"><button class="btn btn-primary" type="submit">Add Entry</button></div>
+      {% if entry_form.errors %}
+      <div class="col-12 text-danger small">{{ entry_form.errors }}</div>
+      {% endif %}
+    </form>
+  </div>
+</div>
+
+<div class="card mb-3">
+  <div class="card-header">Filter Ledger</div>
+  <div class="card-body">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-md-2">
+        <label class="form-label">Period</label>
+        <select name="period" class="form-select">
+          <option value="custom" {% if filters.period == 'custom' %}selected{% endif %}>Custom</option>
+          <option value="monthly" {% if filters.period == 'monthly' %}selected{% endif %}>Monthly</option>
+          <option value="yearly" {% if filters.period == 'yearly' %}selected{% endif %}>Yearly</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Year</label>
+        <select name="year" class="form-select">
+          {% for y in year_choices %}
+          <option value="{{ y }}" {% if filters.year == y %}selected{% endif %}>{{ y }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Month</label>
+        <select name="month" class="form-select">
+          {% for value, label in month_choices %}
+          <option value="{{ value }}" {% if filters.month == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2"><label class="form-label">From</label><input type="date" name="from_date" value="{{ filters.from_date }}" class="form-control"></div>
+      <div class="col-md-2"><label class="form-label">To</label><input type="date" name="to_date" value="{{ filters.to_date }}" class="form-control"></div>
+      <div class="col-md-2">
+        <label class="form-label">Category</label>
+        <select name="category" class="form-select">
+          <option value="">All</option>
+          {% for value, label in ledger_categories %}
+          <option value="{{ value }}" {% if filters.category == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Type</label>
+        <select name="entry_type" class="form-select">
+          <option value="">All</option>
+          {% for value, label in ledger_types %}
+          <option value="{{ value }}" {% if filters.entry_type == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3"><label class="form-label">Search</label><input type="text" name="q" value="{{ filters.q }}" class="form-control" placeholder="Voucher/Reference/Particulars"></div>
+      <div class="col-md-1 d-grid"><button class="btn btn-outline-primary">Apply</button></div>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">Ledger Entries</div>
+  <div class="table-responsive">
+    <table class="table mb-0">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Voucher</th>
+          <th>Reference</th>
+          <th>Particulars</th>
+          <th>Category</th>
+          <th>Type</th>
+          <th>Amount</th>
+          <th>Running Balance</th>
+          <th>By</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in entries %}
+        <tr>
+          <td>{{ item.entry_date }}</td>
+          <td>{{ item.voucher_no|default:'-' }}</td>
+          <td>{{ item.reference_id|default:'-' }}</td>
+          <td>{{ item.particulars }}</td>
+          <td>{{ item.get_category_display }}</td>
+          <td>{{ item.get_entry_type_display }}</td>
+          <td>{{ item.amount }} BDT</td>
+          <td>{{ item.running_balance }} BDT</td>
+          <td>{% if item.created_by %}{{ item.created_by.username }}{% else %}-{% endif %}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="9">No ledger entries found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

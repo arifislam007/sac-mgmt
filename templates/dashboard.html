@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard | Sombhabona{% endblock %}
+{% block content %}
+<h1 class="mb-3">Dashboard</h1>
+{% include 'partials/stats_cards.html' %}
+<div class="card mt-4">
+  <div class="card-header d-flex justify-content-between">
+    <span>Recent Sponsorships</span>
+    <span>
+      Month: <strong>{{ monthly_amount }} BDT</strong> |
+      Year: <strong>{{ yearly_amount }} BDT</strong> |
+      Active Total: <strong>{{ total_collected }} BDT</strong>
+    </span>
+  </div>
+  <div class="table-responsive">
+    <table class="table mb-0">
+      <thead><tr><th>Student</th><th>Donor</th><th>Amount</th><th>Date</th></tr></thead>
+      <tbody>
+        {% for item in recent_sponsorships %}
+        <tr><td>{{ item.student.name }}</td><td>{{ item.donor.name }}</td><td>{{ item.amount }} {{ item.currency }}</td><td>{{ item.sponsorship_date }}</td></tr>
+        {% empty %}
+        <tr><td colspan="4">No sponsorship records yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

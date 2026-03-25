@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% block title %}Accounting{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1>Accounting</h1>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-dark" href="/accounting/ledger/">Ledger</a>
+    <a class="btn btn-outline-primary" href="/accounting/statement/?period={{ filters.period }}&year={{ filters.year }}{% if filters.period == 'monthly' %}&month={{ filters.month }}{% endif %}{% if filters.donor_type %}&donor_type={{ filters.donor_type }}{% endif %}{% if filters.donor_id %}&donor={{ filters.donor_id }}{% endif %}">Generate Statement</a>
+  </div>
+</div>
+
+<div class="card mb-3">
+  <div class="card-body">
+    <form method="get" class="row g-2 align-items-end">
+      <div class="col-md-2">
+        <label class="form-label">Period</label>
+        <select class="form-select" name="period">
+          <option value="monthly" {% if filters.period == 'monthly' %}selected{% endif %}>Monthly</option>
+          <option value="yearly" {% if filters.period == 'yearly' %}selected{% endif %}>Yearly</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Year</label>
+        <select class="form-select" name="year">
+          {% for y in year_choices %}
+          <option value="{{ y }}" {% if filters.year == y %}selected{% endif %}>{{ y }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Month</label>
+        <select class="form-select" name="month">
+          {% for value, label in month_choices %}
+          <option value="{{ value }}" {% if filters.month == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Donor Type</label>
+        <select class="form-select" name="donor_type">
+          <option value="">All</option>
+          <option value="individual" {% if filters.donor_type == 'individual' %}selected{% endif %}>Individual</option>
+          <option value="organization" {% if filters.donor_type == 'organization' %}selected{% endif %}>Organization</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Single Donor</label>
+        <select class="form-select" name="donor">
+          <option value="">All Donors</option>
+          {% for donor in donors %}
+          <option value="{{ donor.id }}" {% if filters.donor_id == donor.id|stringformat:'s' %}selected{% endif %}>{{ donor.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-1 d-grid">
+        <button class="btn btn-primary">Apply</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-md-4"><div class="card"><div class="card-body"><small>Total Entries</small><h4>{{ total_entries }}</h4></div></div></div>
+  <div class="col-md-4"><div class="card"><div class="card-body"><small>Total Amount</small><h4>{{ total_amount }} BDT</h4></div></div></div>
+  <div class="col-md-4"><div class="card"><div class="card-body"><small>Active Amount</small><h4>{{ active_total }} BDT</h4></div></div></div>
+</div>
+
+<div class="card mb-3">
+  <div class="card-header">Donor Summary</div>
+  <div class="table-responsive">
+    <table class="table mb-0">
+      <thead><tr><th>Donor</th><th>Type</th><th>Entries</th><th>Total Amount</th></tr></thead>
+      <tbody>
+        {% for row in by_donor %}
+        <tr>
+          <td>{{ row.donor__name }}</td>
+          <td>{{ row.donor__donor_type|title }}</td>
+          <td>{{ row.total_entries }}</td>
+          <td>{{ row.total_amount }} BDT</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4">No records found for this filter.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">Donation Records</div>
+  <div class="table-responsive">
+    <table class="table mb-0">
+      <thead><tr><th>Date</th><th>Donor</th><th>Student</th><th>Amount</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for s in sponsorships %}
+        <tr>
+          <td>{{ s.sponsorship_date }}</td>
+          <td>{{ s.donor.name }}</td>
+          <td>{{ s.student.name }}</td>
+          <td>{{ s.amount }} {{ s.currency }}</td>
+          <td>{% if s.is_active %}Active{% else %}Ended{% endif %}</td>
+          <td>
+            <a class="btn btn-sm btn-outline-secondary" target="_blank" href="/accounting/receipt/{{ s.id }}/">Receipt</a>
+            <a class="btn btn-sm btn-outline-primary" target="_blank" href="/accounting/acknowledgement/{{ s.id }}/">Acknowledgement</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6">No sponsorship records in this period.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

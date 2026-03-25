@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}Bulk Upload Students{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1>Bulk Upload Students</h1>
+  <a class="btn btn-outline-secondary" href="/students/">Back to Students</a>
+</div>
+
+<div class="card mb-3">
+  <div class="card-body">
+    <h5 class="mb-3">Excel format</h5>
+    <p class="mb-2">Upload .xlsx file with header row. Required columns:</p>
+    <ul>
+      <li>name</li>
+      <li>age</li>
+      <li>class_name</li>
+      <li>short_story</li>
+    </ul>
+    <p class="mb-2">Optional columns:</p>
+    <ul>
+      <li>date_of_birth</li>
+      <li>school</li>
+      <li>status (sponsored/unsponsored)</li>
+      <li>is_active (yes/no, true/false, 1/0)</li>
+    </ul>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="mb-3">
+        <label class="form-label">Excel file (.xlsx)</label>
+        {{ form.excel_file }}
+        {% if form.excel_file.errors %}
+        <div class="text-danger small">{{ form.excel_file.errors|join:', ' }}</div>
+        {% endif %}
+      </div>
+      <button class="btn btn-primary" type="submit">Upload Students</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

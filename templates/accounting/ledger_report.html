@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% block title %}Ledger Report{% endblock %}
+{% block content %}
+<style>
+  @media print {
+    nav, footer, .no-print {
+      display: none !important;
+    }
+    main.container {
+      max-width: 100%;
+      width: 100%;
+      padding: 0;
+    }
+  }
+</style>
+
+<div class="d-flex justify-content-between align-items-center mb-3 no-print">
+  <h1>Ledger Report</h1>
+  <div class="d-flex gap-2">
+    <button class="btn btn-outline-secondary" onclick="window.print()">Print</button>
+    <a class="btn btn-outline-primary" href="/accounting/ledger/?period={{ filters.period }}&year={{ filters.year }}&month={{ filters.month }}&from_date={{ filters.from_date }}&to_date={{ filters.to_date }}&category={{ filters.category }}&entry_type={{ filters.entry_type }}&q={{ filters.q }}">Back to Ledger</a>
+  </div>
+</div>
+
+<div class="card mb-3">
+  <div class="card-body">
+    <h4 class="mb-1">Sombhabona Ledger Report</h4>
+    <p class="mb-1"><strong>Generated On:</strong> {{ generated_on }}</p>
+    <p class="mb-0">
+      <strong>Filter:</strong>
+      {{ filters.period|title }}
+      {% if filters.period == 'monthly' %}({{ filters.month }}/{{ filters.year }}){% endif %}
+      {% if filters.period == 'yearly' %}({{ filters.year }}){% endif %}
+      {% if filters.period == 'custom' %}({{ filters.from_date|default:'-' }} to {{ filters.to_date|default:'-' }}){% endif %}
+    </p>
+  </div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-md-3"><div class="card"><div class="card-body"><small>Opening Balance</small><h4>{{ opening_balance }} BDT</h4></div></div></div>
+  <div class="col-md-3"><div class="card"><div class="card-body"><small>Total Credit</small><h4>{{ period_credit }} BDT</h4></div></div></div>
+  <div class="col-md-3"><div class="card"><div class="card-body"><small>Total Debit</small><h4>{{ period_debit }} BDT</h4></div></div></div>
+  <div class="col-md-3"><div class="card"><div class="card-body"><small>Closing Balance</small><h4>{{ closing_balance }} BDT</h4></div></div></div>
+</div>
+
+<div class="card">
+  <div class="card-header">Ledger Entries</div>
+  <div class="table-responsive">
+    <table class="table mb-0">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Voucher</th>
+          <th>Reference</th>
+          <th>Particulars</th>
+          <th>Category</th>
+          <th>Type</th>
+          <th>Amount</th>
+          <th>Running Balance</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in entries %}
+        <tr>
+          <td>{{ item.entry_date }}</td>
+          <td>{{ item.voucher_no|default:'-' }}</td>
+          <td>{{ item.reference_id|default:'-' }}</td>
+          <td>{{ item.particulars }}</td>
+          <td>{{ item.get_category_display }}</td>
+          <td>{{ item.get_entry_type_display }}</td>
+          <td>{{ item.amount }} BDT</td>
+          <td>{{ item.running_balance }} BDT</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8">No ledger entries found for this report filter.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Sponsor {{ student.name }} | Sombhabona{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-md-5">{% if student.picture %}<img src="{{ student.picture.url }}" class="img-fluid rounded">{% endif %}</div>
+  <div class="col-md-7">
+    <h1>{{ student.name }}</h1>
+    <p class="text-muted">{{ student.class_name }} | Age {{ student.age }}</p>
+    <p>{{ student.short_story }}</p>
+    <h4 class="mt-4">Interested in Sponsoring?</h4>
+    <form method="post" action="" class="card p-3">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button class="btn btn-primary">Submit Interest</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

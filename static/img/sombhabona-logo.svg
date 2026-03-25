@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="120" viewBox="0 0 520 120" role="img" aria-labelledby="title desc">
+  <title id="title">Sombhabona Logo</title>
+  <desc id="desc">Green and yellow symbol with SOMBHABONA wordmark and tagline</desc>
+  <rect width="520" height="120" fill="white"/>
+
+  <g transform="translate(10,8)">
+    <path d="M32 92 C 14 77, 9 56, 16 36 C 19 27, 26 22, 34 22 C 28 40, 33 61, 49 79 C 44 89, 39 94, 32 92 Z" fill="#0f9d58"/>
+    <path d="M74 92 C 92 77, 97 56, 90 36 C 87 27, 80 22, 72 22 C 78 40, 73 61, 57 79 C 62 89, 67 94, 74 92 Z" fill="#0f9d58"/>
+    <circle cx="53" cy="20" r="8" fill="#f4bf00"/>
+    <path d="M53 30 C 44 39, 44 55, 53 64 C 62 55, 62 39, 53 30 Z" fill="#6abf4b"/>
+    <path d="M20 98 C 35 101, 70 101, 86 98" stroke="#0f9d58" stroke-width="4" fill="none" stroke-linecap="round"/>
+  </g>
+
+  <g transform="translate(120,25)">
+    <text x="0" y="42" font-family="Arial, Helvetica, sans-serif" font-size="54" font-weight="800" fill="#08994f">SOMBHABONA</text>
+    <text x="2" y="68" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="500" fill="#1f1f1f">Deprived Children Are Future Leader Too</text>
+  </g>
+</svg>

@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Create Sponsorship</h1>
+{% if student and donors %}
+<form method="post" class="card p-3">
+  {% csrf_token %}
+  <p>Student: <strong>{{ student.name }}</strong></p>
+  <div class="mb-3">
+    <label class="form-label">Select Donor</label>
+    <select name="donor" class="form-select" required>
+      {% for d in donors %}
+      <option value="{{ d.id }}">{{ d.name }} - {{ d.email }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <p>Amount: <strong>1500 BDT</strong></p>
+  <button class="btn btn-primary">Confirm Sponsorship</button>
+</form>
+{% else %}
+<form method="post" class="card p-3">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button class="btn btn-primary">Save</button>
+</form>
+{% endif %}
+{% endblock %}

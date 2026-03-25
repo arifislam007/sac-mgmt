@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}Students{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1>Students</h1>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-primary" href="/students/bulk-upload/">Bulk Upload Excel</a>
+    <a class="btn btn-primary" href="/students/add/">Add Student</a>
+  </div>
+</div>
+<form class="row g-2 mb-3">
+  <div class="col-md-4"><input class="form-control" name="search" value="{{ search }}" placeholder="Search name or class"></div>
+  <div class="col-md-3"><select class="form-select" name="status"><option value="">All Status</option><option value="unsponsored" {% if status_filter == 'unsponsored' %}selected{% endif %}>Unsponsored</option><option value="sponsored" {% if status_filter == 'sponsored' %}selected{% endif %}>Sponsored</option></select></div>
+  <div class="col-md-3"><select class="form-select" name="sort"><option value="name">Sort: Name</option><option value="date" {% if sort == 'date' %}selected{% endif %}>Date Added</option><option value="age" {% if sort == 'age' %}selected{% endif %}>Age</option></select></div>
+  <div class="col-md-2"><button class="btn btn-outline-secondary w-100">Apply</button></div>
+</form>
+<div class="row g-3">
+{% for student in page_obj %}
+  <div class="col-md-4">
+    <div class="card h-100">
+      {% if student.picture %}<img src="{{ student.picture.url }}" class="card-img-top" style="height:220px;object-fit:cover">{% endif %}
+      <div class="card-body">
+        <h5 class="card-title">{{ student.name }}</h5>
+        <p class="card-text small text-muted">{{ student.class_name }} | Age {{ student.age }}</p>
+        <span class="badge {% if student.status == 'sponsored' %}bg-success{% else %}bg-warning text-dark{% endif %}">{{ student.status }}</span>
+        <div class="mt-3 d-flex gap-2">
+          <a href="/students/{{ student.id }}/" class="btn btn-outline-primary btn-sm">Detail</a>
+          {% if student.status == 'unsponsored' %}
+          <a href="/students/{{ student.id }}/sponsor/" class="btn btn-primary btn-sm">Sponsor This Child</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+{% empty %}
+  <p>No students found.</p>
+{% endfor %}
+</div>
+<nav class="mt-3">
+  {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}" class="btn btn-sm btn-outline-secondary">Previous</a>{% endif %}
+  <span class="mx-2">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+  {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}" class="btn btn-sm btn-outline-secondary">Next</a>{% endif %}
+</nav>
+{% endblock %}

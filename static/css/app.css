@@ -1,0 +1,35 @@
+:root {
+  --sb-blue: #0a4f8a;
+  --sb-orange: #ef8c20;
+  --sb-light: #f4f8fb;
+}
+
+body {
+  background: linear-gradient(180deg, var(--sb-light), #ffffff 30%);
+}
+
+.bg-brand {
+  background: linear-gradient(90deg, var(--sb-blue), #0f6fbf);
+}
+
+.hero {
+  background: linear-gradient(135deg, #dcefff, #fff0db);
+}
+
+.stat-card {
+  border-left: 4px solid var(--sb-orange);
+}
+
+.sb-logo-navbar {
+  width: 230px;
+  max-width: 60vw;
+  height: auto;
+  display: block;
+}
+
+.sb-logo-footer {
+  width: 240px;
+  max-width: 100%;
+  height: auto;
+  display: block;
+}

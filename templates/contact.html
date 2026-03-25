@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block title %}Contact | Sombhabona{% endblock %}
+{% block content %}
+<div class="container py-4">
+    <h1 class="mb-4">Contact Us</h1>
+    
+    <div class="row">
+        <div class="col-md-6 mb-4">
+            <h2 class="h4 text-primary">Get in Touch</h2>
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Sombhabona Foundation</h5>
+                    <p class="card-text">
+                        <strong>Address:</strong><br>
+                        House: 40, Road: 33<br>
+                        Block: E, Mirpur: 12, Dhaka: 1216
+                    </p>
+                    <p class="card-text mb-1"><strong>Phone:</strong></p>
+                    <ul class="list-unstyled">
+                        <li>01774344180</li>
+                        <li>01737243447</li>
+                    </ul>
+                    <p class="card-text mb-1"><strong>Email:</strong></p>
+                    <p class="card-text">sombhabona@gmail.com</p>
+                    <p class="card-text mb-1"><strong>Website:</strong></p>
+                    <p class="card-text">www.sombhabona.org</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6 mb-4">
+            <h2 class="h4 text-primary">Send us a Message</h2>
+            <form method="post" class="card p-3">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label">Name</label>
+                    <input name="name" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input type="email" name="email" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Message</label>
+                    <textarea name="message" class="form-control" rows="4" required></textarea>
+                </div>
+                <button class="btn btn-primary">Send Message</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-12">
+            <h2 class="h4 text-primary">Donation Options</h2>
+        </div>
+        
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Bank Transfer / Cheque</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text mb-1"><strong>Bank Name:</strong> Sonali Bank</p>
+                    <p class="card-text mb-1"><strong>Account Name:</strong> Sombhabona</p>
+                    <p class="card-text mb-0"><strong>Account Number:</strong> 4443801010947</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">Mobile Banking</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text mb-2"><strong>Bkash:</strong> 01883742038</p>
+                    <p class="card-text mb-2"><strong>Nagad:</strong> 01883742038</p>
+                    <p class="card-text mb-0"><strong>Rocket:</strong> 018837420387</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
