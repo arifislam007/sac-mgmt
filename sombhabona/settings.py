@@ -7,7 +7,16 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = os.getenv("SECRET_KEY", "django-insecure-dev-key-change-me")
 DEBUG = os.getenv("DEBUG", "1") == "1"
-ALLOWED_HOSTS = os.getenv("DJANGO_ALLOWED_HOSTS", "127.0.0.1,localhost").split(",")
+
+
+def _split_env_csv(name: str, default: str) -> list[str]:
+    return [item.strip() for item in os.getenv(name, default).split(",") if item.strip()]
+
+
+ALLOWED_HOSTS = _split_env_csv(
+    "DJANGO_ALLOWED_HOSTS",
+    "127.0.0.1,localhost,202.59.209.159,sombhabona.org,.sombhabona.org",
+)
 
 
 # Application definition
@@ -130,11 +139,32 @@ LOGIN_REDIRECT_URL = '/dashboard/'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-CSRF_TRUSTED_ORIGINS = [
-    host.strip()
-    for host in os.getenv('CSRF_TRUSTED_ORIGINS', 'http://localhost,http://127.0.0.1').split(',')
-    if host.strip()
-]
+def _normalized_origin_values(values: list[str]) -> set[str]:
+    origins: set[str] = set()
+    for value in values:
+        value = value.strip()
+        if not value or value == "*":
+            continue
+        if value.startswith("."):
+            value = f"*.{value[1:]}"
+        if "://" in value:
+            origins.add(value)
+            continue
+        # Django expects scheme + host[:port] for CSRF origin checks.
+        origins.add(f"http://{value}")
+        origins.add(f"https://{value}")
+    return origins
+
+
+CSRF_TRUSTED_ORIGINS = sorted(
+    _normalized_origin_values(
+        _split_env_csv(
+            "CSRF_TRUSTED_ORIGINS",
+            "localhost,127.0.0.1,http://202.59.209.159:8070,sombhabona.org,.sombhabona.org",
+        )
+    )
+    | _normalized_origin_values([host for host in ALLOWED_HOSTS if host != "*"])
+)
 
 EMAIL_BACKEND = os.getenv('EMAIL_BACKEND', 'django.core.mail.backends.console.EmailBackend')
 EMAIL_HOST = os.getenv('EMAIL_HOST', 'smtp.gmail.com')
